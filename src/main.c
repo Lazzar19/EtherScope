@@ -1,14 +1,25 @@
 
 #include "../includes/main.h"
 
-int16 checksum_calc(int8* pkt, int16 size) {
+int16 checksum_calc(int8* pkt, int16 packet_len) {
 
-    int16 *ptr;
-    int16 a,b;
+    // reading message like 16bits word, two by two bytes
+    // collecting all the words ( sum )
+    // carry included
+    // ~ bitwise 
+    int16* ptr;
+    int16 sum, carry, remaining_bytes;
+    int32 word, acc;
+    for(ptr = (int16)pkt, remaining_bytes = packet_len; remaining_bytes; remaining_bytes -= 2, ptr++) {
+        // n -= 2 stands for two by two bytes
 
+        word = *ptr;
+        acc += word;
+    } 
+    carry = ((acc & 0xffff0000) >> 16);
+    sum = (acc & 0x0000ffff);
 
-    
-
+    return sum + carry;
 }
 
 
