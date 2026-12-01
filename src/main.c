@@ -9,7 +9,7 @@ int16 checksum_calc(int8* pkt, int16 packet_len) {
     // ~ bitwise 
     int16* ptr;
     int16 sum, carry, remaining_bytes;
-    int32 word, acc;
+    int32 word, acc = 0;
     for(ptr = (int16*)pkt, remaining_bytes = packet_len; remaining_bytes; remaining_bytes -= 2, ptr++) {
         // n -= 2 stands for two by two bytes
 
@@ -19,11 +19,11 @@ int16 checksum_calc(int8* pkt, int16 packet_len) {
     carry = ((acc & 0xffff0000) >> 16);
     sum = (acc & 0x0000ffff);
 
-    return ~(sum + carry);
+    return ntohs(~(sum + carry)); // mandatory to use nthos
 }
 
 
-icmp* make_icmp(icmp_type kind, const int8* data, int16 size) {
+icmp* make_icmp(types kind, const int8* data, int16 size) {
 
     int16 n;
     icmp* p;
@@ -46,6 +46,7 @@ icmp* make_icmp(icmp_type kind, const int8* data, int16 size) {
     return p;
 }
 
+// serialization of internal icmp object into array of bytes that can be sent over the network
 int8* eval_icmp(icmp* icmp_packet) {
 
     if(!icmp_packet || !icmp_packet->data)
@@ -89,12 +90,12 @@ int8* eval_icmp(icmp* icmp_packet) {
 
     copy(ptr, $1 &raw_packet, sizeof(struct s_icmp_raw)); // headers
 
-    ptr += sizeof(struct s_icmp_raw);
+    ptr += sizeof(struct s_icmp_raw); // move for headear len 
     copy(ptr, icmp_packet->data,  icmp_packet->size); // data
     
     check = checksum_calc(ret, size);
     raw_ptr = (struct s_icmp_raw *)ret;
-    raw_ptr->checksum_ = htons(check);
+    raw_ptr->checksum_ = htons(check); // host to network short
 
     return ret;
 }
@@ -105,8 +106,8 @@ void show_icmp(icmp* icmp_packet) {
     if(!icmp_packet)
         return;
 
-    printf("Kind:\t %s\nsize:\t %u\ndata:\n", (icmp_packet->kind == echo) ? "echo" : "echo reply", (unsigned)icmp_packet->size);
-    
+    printf("Kind:\t %s\nsize:\t %u\ndata: ", (icmp_packet->kind == echo) ? "echo" : "echo reply", (unsigned)icmp_packet->size);
+
     if(icmp_packet->data)
         printhex(icmp_packet->data, icmp_packet->size, 0);
 

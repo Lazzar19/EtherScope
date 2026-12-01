@@ -9,7 +9,7 @@
 
 #include "../includes/utils.h"
 
-#define PACKED __attributes__((packed))
+#define PACKED __attribute__((packed))
 
 typedef unsigned char int8;
 typedef unsigned short int int16;
@@ -25,9 +25,21 @@ typedef unsigned long long int int64;
 enum icmp_type {
     unassigned,
     echo, 
-    echo_reply
+    echo_reply,
+    icmp,
+    tcp,
+    udp
 };
-typedef enum icmp_type icmp_type;
+typedef enum icmp_type types;
+
+struct s_ip{
+
+    int8 src_addr[4];
+    int8 dst_addr[4];
+    int16 protocol;
+    types kind;
+};
+
 
 // represents icmp structure obtained directly from network
 struct s_icmp_raw{
@@ -39,7 +51,7 @@ struct s_icmp_raw{
 
 // internal representation of icmp packets
 struct s_icmp{
-    icmp_type kind;
+    types kind;
     int8* data;
     int16 size;
 };
@@ -47,7 +59,7 @@ typedef struct s_icmp icmp;
 
 
 
-icmp* make_icmp(icmp_type,const int8*, int16);  // int16 is data size
+icmp* make_icmp(types,const int8*, int16);  // int16 is data size
 int8* eval_icmp(icmp*);
 void show_icmp(icmp*);
 
