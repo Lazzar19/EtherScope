@@ -10,7 +10,7 @@ int16 checksum_calc(int8* pkt, int16 packet_len) {
     int16* ptr;
     int16 sum, carry, remaining_bytes;
     int32 word, acc;
-    for(ptr = (int16)pkt, remaining_bytes = packet_len; remaining_bytes; remaining_bytes -= 2, ptr++) {
+    for(ptr = (int16*)pkt, remaining_bytes = packet_len; remaining_bytes; remaining_bytes -= 2, ptr++) {
         // n -= 2 stands for two by two bytes
 
         word = *ptr;
@@ -19,7 +19,7 @@ int16 checksum_calc(int8* pkt, int16 packet_len) {
     carry = ((acc & 0xffff0000) >> 16);
     sum = (acc & 0x0000ffff);
 
-    return sum + carry;
+    return ~(sum + carry);
 }
 
 
@@ -40,7 +40,7 @@ icmp* make_icmp(icmp_type kind, const int8* data, int16 size) {
 
     p->kind = kind;
     p->size = size;
-    p->data = data;
+    p->data = $1 data;
     
 
     return p;
@@ -94,7 +94,7 @@ int8* eval_icmp(icmp* icmp_packet) {
     
     check = checksum_calc(ret, size);
     raw_ptr = (struct s_icmp_raw *)ret;
-    raw_ptr->checksum_ = check;
+    raw_ptr->checksum_ = htons(check);
 
     return ret;
 }
@@ -105,19 +105,39 @@ void show_icmp(icmp* icmp_packet) {
     if(!icmp_packet)
         return;
 
-    printf("Kind:\t %s\nsize:\t %d\ndata:\n", (icmp_packet->kind == echo) ? "echo" : "echo reply", $i icmp_packet->size);
-
+    printf("Kind:\t %s\nsize:\t %u\ndata:\n", (icmp_packet->kind == echo) ? "echo" : "echo reply", (unsigned)icmp_packet->size);
+    
     if(icmp_packet->data)
-        prinhex(icmp_packet->data, icmp_packet->size, 0);
+        printhex(icmp_packet->data, icmp_packet->size, 0);
 
-    printf('\n');
+    putchar('\n');
 }
 
 
 int main(int argc, char** argv) {
 
+    int16 size;
+    int8* str;
+    int8* raw;
+    icmp* pkt;
 
-    
+    str = $1 malloc(5);
+    assert(str);
+    zero(str, $2 5);
+
+    strncpy($c str, "hello", 5);
+
+    pkt = make_icmp(echo, str, $2 5);
+    assert(pkt);
+    show_icmp(pkt);
+
+    raw = eval_icmp(pkt); 
+    assert(raw);
+    size = sizeof(struct s_icmp_raw) + pkt->size;
+
+    printhex(raw, size, 0);
+    free(pkt->data);
+    free(pkt);
 
     return 0;
 }
