@@ -1,6 +1,42 @@
 
 #include "../includes/main.h"
 
+ip* make_ip(const int8 src[], const int8 dst[], int16 id_, types kind, int16* cnt_ptr) {
+
+    ip* pkt;
+    int16 id;
+    int16 size;
+
+    if(!kind | !src | !dst)
+        return (ip*) 0;
+
+    if(id_)
+        id = id_;
+    else 
+        id = *cnt_ptr++;
+
+    size = sizeof(struct s_ip);
+    pkt = (ip*) malloc($i size);
+    assert(pkt);
+
+    zero($1 pkt, size);
+    
+
+    pkt->kind = kind;
+    pkt->id = id;
+
+    for(int i = 0; i < 4; i++){
+        pkt->src_addr[i] = src[i];
+        pkt->dst_addr[i] = dst[i];
+    }
+
+    
+    return pkt;
+}
+
+
+
+
 int16 checksum_calc(int8* pkt, int16 packet_len) {
 
     // reading message like 16bits word, two by two bytes
@@ -116,6 +152,9 @@ void show_icmp(icmp* icmp_packet) {
 
 
 int main(int argc, char** argv) {
+
+    srand(getpid());
+    int16 rnd = (rand() % 50000);
 
     int16 size;
     int8* str;
