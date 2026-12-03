@@ -22,4 +22,4 @@ icmp* make_icmp(types, const int8*, int16);  // int16 is data size
 int8* eval_icmp(icmp*);
 void show_icmp(const char*, icmp*);
 
-int16 checksum_calc(int8*, int16);
+int16 checksum_calc_icmp(int8*, int16);

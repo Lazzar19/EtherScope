@@ -1,6 +1,6 @@
 #include "../includes/icmp.h"
 
-int16 checksum_calc(int8* pkt, int16 packet_len) {
+int16 checksum_calc_icmp(int8* pkt, int16 packet_len) {
     // reading message like 16bits word, two by two bytes
     // collecting all the words ( sum )
     // carry included
@@ -43,7 +43,7 @@ icmp* make_icmp(types kind, const int8* data, int16 size) {
 // serialization of internal icmp object into array of bytes that can be sent over the network
 int8* eval_icmp(icmp* icmp_pkt) {
     
-    if(!icmp_pkt || icmp_pkt->data || icmp_pkt->size == 0)
+    if(!icmp_pkt || !icmp_pkt->data || icmp_pkt->size == 0)
         return $1 0;
 
     int8 type;
@@ -79,7 +79,7 @@ int8* eval_icmp(icmp* icmp_pkt) {
     pkt->checksum_ = 0;
 
     memcpy(pkt->data, icmp_pkt->data, icmp_pkt->size);
-    pkt->checksum_ = htons(checksum_calc((int8*)pkt, pkt_len));
+    pkt->checksum_ = htons(checksum_calc_icmp((int8*)pkt, pkt_len));
     
     return (int8*)pkt;
 }

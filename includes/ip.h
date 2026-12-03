@@ -36,3 +36,4 @@ typedef struct s_ip ip;
 ip* make_ip(const int8*, const int8*, int16, types, int16*);
 void show_ip(const char*, ip*);
 int8* eval_ip(ip* pkt);
+int16 checksum_calc_ip(int8*, int16);
