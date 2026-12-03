@@ -42,51 +42,46 @@ icmp* make_icmp(types kind, const int8* data, int16 size) {
 
 // serialization of internal icmp object into array of bytes that can be sent over the network
 int8* eval_icmp(icmp* icmp_pkt) {
-    if(!icmp_pkt || !icmp_pkt->data)
-        return $1 -1;
+    
+    if(!icmp_pkt || icmp_pkt->data || icmp_pkt->size == 0)
+        return $1 0;
 
-    int8 *ptr, *ret;
-    int16 size;
-    int16 check;
-    struct s_icmp_raw raw_packet;
-    struct s_icmp_raw* raw_ptr;
+    int8 type;
+    int8 code;
 
-    switch(icmp_pkt->kind) {
+
+    switch(icmp_pkt ->kind) {
         case echo:
-            raw_packet.type_ = 8; // that is a standard for icmp packets
-            raw_packet.code_ = 0;
+            type = 8; 
+            code = 0;
             break;
 
         case echo_reply:
-            raw_packet.type_ = 0;
-            raw_packet.code_ = 0;
+            type = 0;
+            code = 0;
             break;
 
         default:
             return $1 0;
+            break;
     }
 
-    raw_packet.checksum_ = 0; // at the beggining 0
+    int16 pkt_len = sizeof(struct s_icmp_raw) + icmp_pkt->size;
+    if(pkt_len % 2 != 0)
+        pkt_len++;
 
-    size = sizeof(struct s_icmp_raw) + icmp_pkt->size;
-    if(size % 2)
-        size++;
+    struct s_icmp_raw* pkt = calloc((size_t)pkt_len, 1);
+    if(!pkt)
+        return $1 0;
 
-    ptr = $1 malloc($i size);
-    ret = ptr;
-    assert(ptr);
-    zero($1 ptr, size);
+    pkt->type_ = type;
+    pkt->code_ = code;
+    pkt->checksum_ = 0;
 
-    copy(ptr, $1 &raw_packet, sizeof(struct s_icmp_raw)); // headers
-
-    ptr += sizeof(struct s_icmp_raw); // move for headear len
-    copy(ptr, icmp_pkt->data, icmp_pkt->size); // data
-
-    check = checksum_calc(ret, size);
-    raw_ptr = (struct s_icmp_raw *)ret;
-    raw_ptr->checksum_ = htons(check); // host to network short
-
-    return ret;
+    memcpy(pkt->data, icmp_pkt->data, icmp_pkt->size);
+    pkt->checksum_ = htons(checksum_calc((int8*)pkt, pkt_len));
+    
+    return (int8*)pkt;
 }
 
 void show_icmp(const char* ident_name, icmp* icmp_packet) {
