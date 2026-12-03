@@ -40,12 +40,12 @@ ip* make_ip(const int8 src[], const int8 dst[], int16 id_, types kind, int16* cn
 }
 
 
-void show_ip(int8* ident_name, ip* pkt) {
+void show_ip(const char* ident_name, ip* pkt) {
 
     if(!pkt)
         return;
 
-    printf("(ip *)%s = {\n}", $c ident_name);
+    printf("(ip *)%s = {\n}", ident_name);
 
     printf("kind:\t 0x%.02hhx\n", (char)pkt->kind);
     printf("id:\t 0x%.02hhx\n", $i pkt->id);
@@ -157,11 +157,11 @@ int8* eval_icmp(icmp* icmp_packet) {
 
 
 
-void show_icmp(int8* ident_name, icmp* icmp_packet) {
+void show_icmp(const char* ident_name, icmp* icmp_packet) {
     if(!icmp_packet)
         return;
 
-    printf("(icmp *)%s = {\n", $c ident_name);
+    printf("(icmp *)%s = {\n", ident_name);
     printf("  Kind:\t %s\n  size:\t %u\n  data: ", (icmp_packet->kind == echo) ? "echo" : "echo reply", (unsigned)icmp_packet->size);
     if(icmp_packet->data)
         printhex(icmp_packet->data, icmp_packet->size, 0);

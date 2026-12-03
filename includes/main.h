@@ -11,10 +11,11 @@
 
 #define PACKED __attribute__((packed))
 
-#define show_pkt(x) _Generic((x), \ 
-    ip*: show_ip(## x, (x)),  \
-    icmp*: show_icmp(## x, (x)) \
-)
+#define show_pkt(x) \
+    _Generic((x), \
+        ip*: show_ip, \
+        icmp*: show_icmp \
+    )(#x, (x))
 
 typedef unsigned char int8;
 typedef unsigned short int int16;
@@ -88,10 +89,10 @@ typedef struct s_icmp icmp;
 
 icmp* make_icmp(types,const int8*, int16);  // int16 is data size
 int8* eval_icmp(icmp*);
-void show_icmp(int8*, icmp*);
+void show_icmp(const char*, icmp*);
 
 ip* make_ip(const int8*, const int8*,int16, types, int16*);
-void show_ip(int8*, ip* pkt);
+void show_ip(const char*, ip* pkt);
 
 
 int16 checksum_calc(int8*, int16);
