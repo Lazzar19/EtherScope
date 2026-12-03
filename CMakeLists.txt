@@ -11,6 +11,8 @@ set(CMAKE_C_EXTENSIONS OFF)
 
 add_executable(ping
     src/main.c
+    src/ip.c
+    src/icmp.c
     src/utils.c
 )
 
