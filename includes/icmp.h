@@ -2,6 +2,7 @@
 
 #include "main.h"
 
+// represents icmp structure obtained directly from network
 struct s_icmp_raw {
     int8 type_;
     int8 code_;
@@ -9,6 +10,7 @@ struct s_icmp_raw {
     int8 data[];
 } PACKED;
 
+// internal representation of icmp packets
 struct s_icmp {
     types kind:3;
     int8* data;
@@ -16,7 +18,7 @@ struct s_icmp {
 } PACKED;
 typedef struct s_icmp icmp;
 
-icmp* make_icmp(types, const int8*, int16);
+icmp* make_icmp(types, const int8*, int16);  // int16 is data size
 int8* eval_icmp(icmp*);
 void show_icmp(const char*, icmp*);
 

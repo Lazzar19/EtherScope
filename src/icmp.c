@@ -1,18 +1,23 @@
 #include "../includes/icmp.h"
 
 int16 checksum_calc(int8* pkt, int16 packet_len) {
+    // reading message like 16bits word, two by two bytes
+    // collecting all the words ( sum )
+    // carry included
+    // ~ bitwise
     int16* ptr;
     int16 sum, carry, remaining_bytes;
     int32 word, acc = 0;
 
     for(ptr = (int16*)pkt, remaining_bytes = packet_len; remaining_bytes; remaining_bytes -= 2, ptr++) {
+        // n -= 2 stands for two by two bytes
         word = *ptr;
         acc += word;
     }
     carry = ((acc & 0xffff0000) >> 16);
     sum = (acc & 0x0000ffff);
 
-    return ntohs(~(sum + carry));
+    return ntohs(~(sum + carry)); // mandatory to use nthos
 }
 
 icmp* make_icmp(types kind, const int8* data, int16 size) {
@@ -35,8 +40,9 @@ icmp* make_icmp(types kind, const int8* data, int16 size) {
     return p;
 }
 
-int8* eval_icmp(icmp* icmp_packet) {
-    if(!icmp_packet || !icmp_packet->data)
+// serialization of internal icmp object into array of bytes that can be sent over the network
+int8* eval_icmp(icmp* icmp_pkt) {
+    if(!icmp_pkt || !icmp_pkt->data)
         return $1 -1;
 
     int8 *ptr, *ret;
@@ -45,9 +51,9 @@ int8* eval_icmp(icmp* icmp_packet) {
     struct s_icmp_raw raw_packet;
     struct s_icmp_raw* raw_ptr;
 
-    switch(icmp_packet->kind) {
+    switch(icmp_pkt->kind) {
         case echo:
-            raw_packet.type_ = 8;
+            raw_packet.type_ = 8; // that is a standard for icmp packets
             raw_packet.code_ = 0;
             break;
 
@@ -60,9 +66,9 @@ int8* eval_icmp(icmp* icmp_packet) {
             return $1 0;
     }
 
-    raw_packet.checksum_ = 0;
+    raw_packet.checksum_ = 0; // at the beggining 0
 
-    size = sizeof(struct s_icmp_raw) + icmp_packet->size;
+    size = sizeof(struct s_icmp_raw) + icmp_pkt->size;
     if(size % 2)
         size++;
 
@@ -71,14 +77,14 @@ int8* eval_icmp(icmp* icmp_packet) {
     assert(ptr);
     zero($1 ptr, size);
 
-    copy(ptr, $1 &raw_packet, sizeof(struct s_icmp_raw));
+    copy(ptr, $1 &raw_packet, sizeof(struct s_icmp_raw)); // headers
 
-    ptr += sizeof(struct s_icmp_raw);
-    copy(ptr, icmp_packet->data, icmp_packet->size);
+    ptr += sizeof(struct s_icmp_raw); // move for headear len
+    copy(ptr, icmp_pkt->data, icmp_pkt->size); // data
 
     check = checksum_calc(ret, size);
     raw_ptr = (struct s_icmp_raw *)ret;
-    raw_ptr->checksum_ = htons(check);
+    raw_ptr->checksum_ = htons(check); // host to network short
 
     return ret;
 }
