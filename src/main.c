@@ -30,10 +30,29 @@ ip* make_ip(const int8 src[], const int8 dst[], int16 id_, types kind, int16* cn
         pkt->dst_addr[i] = dst[i];
     }
 
+    if(!pkt->dst_addr) {
+        free(pkt);
+        return (ip*)0;
+    }
     
+
     return pkt;
 }
 
+
+void show_ip(int8* ident_name, ip* pkt) {
+
+    if(!pkt)
+        return;
+
+    printf("(ip *)%s = {\n}", $c ident_name);
+
+    printf("kind:\t 0x%.02hhx\n", (char)pkt->kind);
+    printf("id:\t 0x%.02hhx\n", $i pkt->id);
+    printf("src addr:\t %.2X:%.2X:%.2X:%.2X \n", pkt->src_addr[0], pkt->src_addr[1], pkt->src_addr[2], pkt->src_addr[3]);
+    printf("dest addr:\t %.2X:%.2X:%.2X:%.2X\n", pkt->dst_addr[0], pkt->dst_addr[1], pkt->dst_addr[2], pkt->dst_addr[3]);
+    printf("}\n");
+}
 
 
 
@@ -138,16 +157,16 @@ int8* eval_icmp(icmp* icmp_packet) {
 
 
 
-void show_icmp(icmp* icmp_packet) {
+void show_icmp(int8* ident_name, icmp* icmp_packet) {
     if(!icmp_packet)
         return;
 
-    printf("Kind:\t %s\nsize:\t %u\ndata: ", (icmp_packet->kind == echo) ? "echo" : "echo reply", (unsigned)icmp_packet->size);
-
+    printf("(icmp *)%s = {\n", $c ident_name);
+    printf("  Kind:\t %s\n  size:\t %u\n  data: ", (icmp_packet->kind == echo) ? "echo" : "echo reply", (unsigned)icmp_packet->size);
     if(icmp_packet->data)
         printhex(icmp_packet->data, icmp_packet->size, 0);
 
-    putchar('\n');
+    printf("}\n");
 }
 
 
@@ -169,7 +188,7 @@ int main(int argc, char** argv) {
 
     pkt = make_icmp(echo, str, $2 5);
     assert(pkt);
-    show_icmp(pkt);
+    show_pkt(pkt);
 
     raw = eval_icmp(pkt); 
     assert(raw);
